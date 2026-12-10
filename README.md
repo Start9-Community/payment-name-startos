@@ -63,6 +63,8 @@ One volume holding two small JSON files. There is no database and no cache.
 
 Two models, both JSON, both written exclusively by the Configure action. Nothing is re-asserted on start, so a hand edit survives until the next time the action runs — at which point the whole file is rewritten from the form.
 
+**A hand edit that breaks the JSON is the exception.** The next time the package initializes, a `payment-name.json` that no longer parses is copied to `payment-name.json.unparseable-<timestamp>` beside it and rebuilt from the defaults, so the service comes up with mode `off` and the watchdog idle until the Configure action runs again. A `hosted-key.json` that no longer parses is never rewritten: any Configure run that needs the key fails until the file is repaired.
+
 | File                      | Volume | Format | Modelled                | Written by                                |
 | ------------------------- | ------ | ------ | ----------------------- | ----------------------------------------- |
 | `/data/payment-name.json` | `main` | JSON   | Yes — `FileHelper.json` | Install (empty), Configure action         |
