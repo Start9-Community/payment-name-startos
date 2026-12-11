@@ -61,14 +61,16 @@ One volume holding two small JSON files. There is no database and no cache.
 
 ## File Models
 
-Two models, both JSON, both written exclusively by the Configure action. Nothing is re-asserted on start, so a hand edit survives until the next time the action runs — at which point the whole file is rewritten from the form.
+Initialization fills defaults in `payment-name.json` without changing valid settings. A malformed file is left unchanged and initialization fails. Repair it or restore a backup before starting the watchdog again. This does not remove a published DNS record.
+
+A malformed `hosted-key.json` is left unchanged. A Configure run that needs the key fails until the file is repaired.
 
 | File                      | Volume | Format | Modelled                | Written by                                |
 | ------------------------- | ------ | ------ | ----------------------- | ----------------------------------------- |
-| `/data/payment-name.json` | `main` | JSON   | Yes — `FileHelper.json` | Install (empty), Configure action         |
+| `/data/payment-name.json` | `main` | JSON   | Yes — `FileHelper.json` | Init (defaults), Configure action         |
 | `/data/hosted-key.json`   | `main` | JSON   | Yes — `FileHelper.json` | Configure action, first hosted claim only |
 
-`payment-name.json` holds `mode` (`off` / `own` / `hosted`), the silent payment address, an optional BOLT 12 `offer`, the local part and the domain of the published name, and the `checkRecord` toggle. Install seeds it with an empty merge, so every field takes its schema default and `mode` is `off`.
+`payment-name.json` holds `mode` (`off` / `own` / `hosted`), the silent payment address, an optional BOLT 12 `offer`, the local part and the domain of the published name, and the `checkRecord` toggle. On a fresh install, every field takes its schema default and `mode` is `off`.
 
 `hosted-key.json` holds one field: the hex-encoded secret key that signs requests to the hosted domain. It is generated the first time a hosted name is claimed and never regenerated, never sent anywhere, and never surfaced in the UI — only signatures made with it leave the server.
 

@@ -121,9 +121,14 @@ type Lookup = {
   validated: boolean | undefined
 }
 
-async function lookup(url: string, name: string): Promise<Lookup> {
+async function lookup(
+  url: string,
+  name: string,
+  signal: AbortSignal,
+): Promise<Lookup> {
   const res = await fetch(`${url}?name=${encodeURIComponent(name)}&type=TXT`, {
     headers: { accept: 'application/dns-json' },
+    signal,
   })
   if (!res.ok) return { ok: false, records: [], validated: undefined }
 
@@ -156,7 +161,7 @@ async function lookup(url: string, name: string): Promise<Lookup> {
  * agrees: enabling DNSSEC hard-fails resolvers holding the unsigned answer
  * until their caches expire, and a check that cries wolf stops being believed.
  */
-export async function checkPublishedRecord(): Promise<{
+export async function checkPublishedRecord(signal: AbortSignal): Promise<{
   state: 'match' | 'mismatch' | 'missing' | 'unknown'
   detail: string
 }> {
@@ -177,7 +182,7 @@ export async function checkPublishedRecord(): Promise<{
 
   const results = await Promise.all(
     RESOLVERS.map((r) =>
-      lookup(r, name).catch(
+      lookup(r, name, signal).catch(
         (): Lookup => ({
           ok: false,
           records: [],

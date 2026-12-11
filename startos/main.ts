@@ -22,7 +22,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
       effects,
       { imageId: 'main' },
       sdk.Mounts.of().mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: null,
         mountpoint: '/data',
         readonly: false,
@@ -32,7 +32,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     exec: { command: ['sleep', 'infinity'] },
     ready: {
       display: i18n('Payment Name'),
-      fn: async () => {
+      fn: async (signal) => {
         const cfg = await paymentNameJson.read().once()
         // 'disabled', not 'success'. A green tick for "you have not set this
         // up" claims something is working when nothing is happening at all.
@@ -49,7 +49,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
 
         const now = Date.now()
         if (!cache || now - cache.at > 300_000) {
-          const checked = await checkPublishedRecord()
+          const checked = await checkPublishedRecord(signal)
+          signal.throwIfAborted()
           cache = { at: now, ...checked }
         }
 
